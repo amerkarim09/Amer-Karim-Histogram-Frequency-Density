@@ -1,0 +1,19 @@
+{
+  "name": "amer-karim-histogram-frequency-density",
+  "version": "1.0.0",
+  "description": "Grouped frequency tables: class width, frequency density, and the mean, modal class and median estimate - an Arabic statistics study tool by Amer Karim",
+  "main": "lib.js",
+  "scripts": {
+    "test": "node --test"
+  },
+  "keywords": [
+    "maths",
+    "statistics",
+    "histogram",
+    "frequency density",
+    "arabic",
+    "thanawiya"
+  ],
+  "author": "Amer Karim",
+  "license": "MIT"
+}
