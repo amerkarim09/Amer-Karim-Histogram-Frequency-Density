@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>عامر كريم · الهستوجرام وكثافة التكرار</title>
+<meta name="description" content="جدول تكرارات مجمع: عرض الفئة وكثافة التكرار، والمتوسط، والفئة المنوالية، وتقدير الوسيط، ورسم الهستوجرام بالارتفاع الصحيح.">
+<meta name="author" content="Amer Karim">
+<style>
+  :root { --ink:#4b3d57; --dim:#8d7f99; --pink:#c2648f; --lilac:#9b7ad0; --line:rgba(196,160,205,.32); --glass:rgba(255,255,255,.62); }
+  * { box-sizing:border-box; }
+  body {
+    margin:0; color:var(--ink); line-height:1.75;
+    font-family:"Segoe UI", Tahoma, "Noto Naskh Arabic", system-ui, sans-serif;
+    background:
+      radial-gradient(760px 520px at 88% -8%, #fbe0ee 0%, rgba(251,224,238,0) 62%),
+      radial-gradient(680px 520px at 6% 12%, #e6dcfb 0%, rgba(230,220,251,0) 60%),
+      radial-gradient(900px 700px at 50% 108%, #e3f0fd 0%, rgba(227,240,253,0) 65%),
+      linear-gradient(180deg, #fffafd 0%, #f8f3fe 52%, #f4f8ff 100%);
+    background-attachment:fixed;
+  }
+  header { max-width:900px; margin:0 auto; padding:44px 20px 6px; text-align:center; }
+  h1 { margin:0 0 8px; font-size:26px; font-weight:600; }
+  h1 span { color:var(--pink); }
+  .sub { margin:0 auto; max-width:680px; color:var(--dim); font-size:14.5px; }
+  main { max-width:900px; margin:0 auto; padding:8px 20px 40px; }
+  .card {
+    background:var(--glass); border:1px solid rgba(255,255,255,.9); border-radius:22px;
+    padding:20px 22px; margin:18px 0; box-shadow:0 12px 34px rgba(150,116,176,.13);
+    backdrop-filter:blur(14px) saturate(1.15); -webkit-backdrop-filter:blur(14px) saturate(1.15);
+  }
+  .card h2 { margin:0 0 2px; font-size:18px; font-weight:600; }
+  .card p.hint { margin:0 0 14px; color:var(--dim); font-size:13.5px; }
+  input[type=number] {
+    font-family:inherit; font-size:14.5px; color:var(--ink); background:rgba(255,255,255,.8);
+    border:1px solid var(--line); border-radius:12px; padding:8px 10px; width:95px;
+  }
+  input[type=number]:focus { outline:2px solid rgba(194,100,143,.35); outline-offset:1px; }
+  .ltr { direction:ltr; unicode-bidi:isolate; font-family:"Cascadia Mono", Consolas, "Courier New", monospace; }
+  .out { display:grid; gap:10px; grid-template-columns:1fr; margin-top:14px; }
+  @media (min-width:640px) { .out { grid-template-columns:1fr 1fr; } }
+  .cell { background:rgba(255,255,255,.72); border:1px solid var(--line); border-radius:14px; padding:10px 14px; }
+  .cell .k { color:var(--dim); font-size:12.5px; }
+  .cell .v { font-size:17px; color:#5d4b6b; direction:ltr; text-align:left; font-family:"Cascadia Mono", Consolas, "Courier New", monospace; }
+  .cell .v b { color:var(--pink); font-weight:600; }
+  .msg { min-height:20px; font-size:13.5px; margin-top:10px; }
+  .msg.bad { color:#c2517a; }
+  .msg.good { color:#6f8f76; }
+  table { width:100%; border-collapse:collapse; margin-top:12px; font-size:13.5px; }
+  th, td { border-bottom:1px solid rgba(196,160,205,.22); padding:7px 6px; text-align:right; }
+  th { color:var(--dim); font-weight:600; font-size:12.5px; }
+  td.num { direction:ltr; text-align:left; font-family:"Cascadia Mono", Consolas, monospace; }
+  td input { width:88px; }
+  .chart { width:100%; height:auto; margin-top:12px; display:block; }
+  footer { max-width:900px; margin:0 auto; padding:0 20px 44px; color:var(--dim); font-size:12.5px; text-align:center; }
+  @media (max-width:520px) { h1 { font-size:21px; } .card { padding:16px; border-radius:18px; } td input { width:64px; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>عامر كريم <span>· الهستوجرام</span></h1>
+  <p class="sub">لما الفئات مش متساوية في العرض، الارتفاع في الهستوجرام هو كثافة التكرار مش التكرار نفسه: <span class="ltr">density = f ÷ width</span>. الصفحة بتحسب الجدول كله، والمتوسط، والفئة المنوالية، وتقدير الوسيط، وبترسم الأعمدة بالارتفاع الصح.</p>
+</header>
+
+<main>
+  <section class="card">
+    <h2>١. الجدول</h2>
+    <p class="hint">اكتب حدود كل فئة وتكرارها. الفئات لازم تكون متصلة، والسطر الفاضي بيتشال لوحده.</p>
+    <table>
+      <thead><tr><th>من</th><th>إلى</th><th>التكرار</th><th>العرض</th><th>كثافة التكرار</th><th>التكرار المتجمع</th></tr></thead>
+      <tbody id="inputBody"></tbody>
+    </table>
+    <div class="msg" id="note"></div>
+  </section>
+
+  <section class="card">
+    <h2>٢. ملخص الجدول</h2>
+    <div class="out">
+      <div class="cell"><div class="k">مجموع التكرارات</div><div class="v" id="totalOut">-</div></div>
+      <div class="cell"><div class="k">المتوسط</div><div class="v" id="meanOut">-</div></div>
+      <div class="cell"><div class="k">الفئة المنوالية</div><div class="v" id="modalOut">-</div></div>
+      <div class="cell"><div class="k">تقدير الوسيط</div><div class="v" id="medianOut">-</div></div>
+    </div>
+    <div class="msg" id="note2"></div>
+  </section>
+
+  <section class="card">
+    <h2>٣. الرسم</h2>
+    <p class="hint">عرض العمود هو عرض الفئة، وارتفاعه كثافة التكرار، فمساحة العمود بتبقى التكرار.</p>
+    <svg class="chart" id="chart" viewBox="0 0 660 320" role="img" aria-label="هستوجرام لكثافة التكرار"></svg>
+    <div class="msg" id="note3"></div>
+  </section>
+</main>
+
+<footer>
+  كل الأرقام من <span class="ltr">lib.js</span>، نفس الملف اللي الاختبارات بتشتغل عليه · مشروع من <b>عامر كريم</b> · <span class="ltr">MIT</span>
+</footer>
+
+<script src="lib.js?v=20261212"></script>
+<script>
+(function () {
+  var inputBody = document.getElementById('inputBody');
+  var note = document.getElementById('note');
+  var totalOut = document.getElementById('totalOut'), meanOut = document.getElementById('meanOut');
+  var modalOut = document.getElementById('modalOut'), medianOut = document.getElementById('medianOut');
+  var note2 = document.getElementById('note2');
+  var chart = document.getElementById('chart'), note3 = document.getElementById('note3');
+  var NS = 'http://www.w3.org/2000/svg';
+  var ROWS = 6;
+
+  function buildInputs() {
+    for (var i = 0; i < ROWS; i += 1) {
+      var tr = document.createElement('tr');
+      ['from', 'to', 'f'].forEach(function (field) {
+        var td = document.createElement('td');
+        td.className = 'num';
+        var input = document.createElement('input');
+        input.type = 'number';
+        input.dataset.field = field;
+        input.dataset.row = String(i);
+        if (Histogram.example[i]) {
+          input.value = String(Histogram.example[i][field]);
+        }
+        input.addEventListener('input', update);
+        td.appendChild(input);
+        tr.appendChild(td);
+      });
+      ['width', 'density', 'cumulative'].forEach(function (field) {
+        var td = document.createElement('td');
+        td.className = 'num';
+        td.dataset.out = field;
+        td.dataset.row = String(i);
+        td.textContent = '-';
+        tr.appendChild(td);
+      });
+      inputBody.appendChild(tr);
+    }
+  }
+
+  function readClasses() {
+    var classes = [];
+    for (var i = 0; i < ROWS; i += 1) {
+      var from = inputBody.querySelector('input[data-field="from"][data-row="' + i + '"]').value.trim();
+      var to = inputBody.querySelector('input[data-field="to"][data-row="' + i + '"]').value.trim();
+      var f = inputBody.querySelector('input[data-field="f"][data-row="' + i + '"]').value.trim();
+      if (from === '' && to === '' && f === '') continue;
+      if (from === '' || to === '' || f === '') {
+        throw new Error('الفئة رقم ' + (i + 1) + ' ناقصة، اكتب الحدين والتكرار');
+      }
+      classes.push({ from: Number(from), to: Number(to), f: Number(f) });
+    }
+    return classes;
+  }
+
+  function fmt(v) {
+    if (Object.is(v, -0)) v = 0;
+    if (v !== 0 && (Math.abs(v) >= 1e5 || Math.abs(v) < 1e-4)) return v.toExponential(3);
+    return String(Number(v.toPrecision(6)));
+  }
+
+  function clearOutputs() {
+    totalOut.textContent = meanOut.textContent = modalOut.textContent = medianOut.textContent = '-';
+    Array.prototype.forEach.call(inputBody.querySelectorAll('td[data-out]'), function (td) { td.textContent = '-'; });
+  }
+
+  function update() {
+    var summary;
+    try {
+      summary = Histogram.summarise(readClasses());
+    } catch (err) {
+      clearOutputs();
+      note.textContent = err.message;
+      note.className = 'msg bad';
+      note2.textContent = '';
+      note3.textContent = '';
+      while (chart.firstChild) chart.removeChild(chart.firstChild);
+      return;
+    }
+    note.textContent = 'كل فئة اتقسمت على عرضها، فالمساحة الكلية بتبقى ' + fmt(summary.total) + '، وده مجموع التكرارات.';
+    note.className = 'msg good';
+    totalOut.innerHTML = '<b>' + fmt(summary.total) + '</b>';
+    meanOut.innerHTML = '<b>' + fmt(summary.mean) + '</b>';
+    modalOut.textContent = '(' + fmt(summary.modal.from) + ' إلى ' + fmt(summary.modal.to) + ') بكثافة ' + fmt(summary.modal.density);
+    medianOut.innerHTML = '<b>' + fmt(summary.median) + '</b>';
+    note2.textContent = 'الوسيط في الفئة (' + fmt(summary.medianClass.from) + ' إلى ' + fmt(summary.medianClass.to) + ')، والفئة المنوالية هي الأعلى في كثافة التكرار مش في التكرار.';
+    note2.className = 'msg good';
+    summary.rows.forEach(function (row, i) {
+      setOut(i, 'width', fmt(row.width));
+      setOut(i, 'density', fmt(row.density));
+      setOut(i, 'cumulative', fmt(row.cumulative));
+    });
+    for (var i = summary.rows.length; i < ROWS; i += 1) {
+      setOut(i, 'width', '-'); setOut(i, 'density', '-'); setOut(i, 'cumulative', '-');
+    }
+    draw(summary);
+  }
+
+  function setOut(i, field, text) {
+    var td = inputBody.querySelector('td[data-out="' + field + '"][data-row="' + i + '"]');
+    if (td) td.textContent = text;
+  }
+
+  function draw(summary) {
+    while (chart.firstChild) chart.removeChild(chart.firstChild);
+    var W = 660, H = 320, L = 48, R = 16, T = 18, B = 34;
+    var rows = summary.rows;
+    var xMin = rows[0].from;
+    var xMax = rows[rows.length - 1].to;
+    var dMax = 0;
+    rows.forEach(function (r) { if (r.density > dMax) dMax = r.density; });
+    if (dMax <= 0) return;
+    function X(x) { return L + (x - xMin) / (xMax - xMin) * (W - L - R); }
+    function Y(d) { return H - B - (d / dMax) * (H - T - B); }
+
+    function line(x1, y1, x2, y2, color, width, dash) {
+      var el = document.createElementNS(NS, 'line');
+      el.setAttribute('x1', x1); el.setAttribute('y1', y1);
+      el.setAttribute('x2', x2); el.setAttribute('y2', y2);
+      el.setAttribute('stroke', color);
+      el.setAttribute('stroke-width', width || 1);
+      if (dash) el.setAttribute('stroke-dasharray', dash);
+      chart.appendChild(el);
+    }
+
+    function label(x, y, text, size, anchor) {
+      var el = document.createElementNS(NS, 'text');
+      el.setAttribute('x', x); el.setAttribute('y', y);
+      el.setAttribute('font-size', String(size || 11));
+      el.setAttribute('fill', '#8d7f99');
+      el.setAttribute('text-anchor', anchor || 'middle');
+      el.textContent = text;
+      chart.appendChild(el);
+    }
+
+    line(L, H - B, W - R, H - B, 'rgba(141,127,153,.55)', 1);
+    line(L, T, L, H - B, 'rgba(141,127,153,.55)', 1);
+    label(L - 8, T + 4, fmt(dMax), 10, 'end');
+    label(L - 8, H - B, '0', 10, 'end');
+    label(L + (W - L - R) / 2, H - 8, 'القيمة', 11, 'middle');
+
+    rows.forEach(function (row) {
+      var x = X(row.from);
+      var w = X(row.to) - X(row.from);
+      var y = Y(row.density);
+      var rect = document.createElementNS(NS, 'rect');
+      rect.setAttribute('x', x);
+      rect.setAttribute('y', y);
+      rect.setAttribute('width', Math.max(1, w - 1.5));
+      rect.setAttribute('height', Math.max(0, H - B - y));
+      rect.setAttribute('fill', 'rgba(194,100,143,.28)');
+      rect.setAttribute('stroke', '#c2648f');
+      rect.setAttribute('stroke-width', '1.6');
+      chart.appendChild(rect);
+      label(x + w / 2, y - 5, fmt(row.density), 10, 'middle');
+      label(x + w / 2, H - B + 15, fmt(row.from) + '–' + fmt(row.to), 10, 'middle');
+    });
+    note3.textContent = 'أعلى عمود هو الفئة المنوالية بكثافة ' + fmt(summary.modal.density) + '، والمساحة الكلية للرسم بتساوي ' + fmt(summary.total) + '.';
+    note3.className = 'msg good';
+  }
+
+  buildInputs();
+  update();
+})();
+</script>
+</body>
+</html>
