@@ -78,7 +78,7 @@
     <div class="out">
       <div class="cell"><div class="k">مجموع التكرارات</div><div class="v" id="totalOut">-</div></div>
       <div class="cell"><div class="k">المتوسط</div><div class="v" id="meanOut">-</div></div>
-      <div class="cell"><div class="k">الفئة المنوالية</div><div class="v" id="modalOut">-</div></div>
+      <div class="cell"><div class="k">الفئة المنوالية</div><div class="v" id="modalOut" style="direction:rtl;text-align:right;font-family:inherit;font-size:16px">-</div></div>
       <div class="cell"><div class="k">تقدير الوسيط</div><div class="v" id="medianOut">-</div></div>
     </div>
     <div class="msg" id="note2"></div>
@@ -180,7 +180,7 @@
     note.className = 'msg good';
     totalOut.innerHTML = '<b>' + fmt(summary.total) + '</b>';
     meanOut.innerHTML = '<b>' + fmt(summary.mean) + '</b>';
-    modalOut.textContent = '(' + fmt(summary.modal.from) + ' إلى ' + fmt(summary.modal.to) + ') بكثافة ' + fmt(summary.modal.density);
+    modalOut.textContent = 'من ' + fmt(summary.modal.from) + ' إلى ' + fmt(summary.modal.to) + '، بكثافة ' + fmt(summary.modal.density);
     medianOut.innerHTML = '<b>' + fmt(summary.median) + '</b>';
     note2.textContent = 'الوسيط في الفئة (' + fmt(summary.medianClass.from) + ' إلى ' + fmt(summary.medianClass.to) + ')، والفئة المنوالية هي الأعلى في كثافة التكرار مش في التكرار.';
     note2.className = 'msg good';
@@ -222,20 +222,24 @@
       chart.appendChild(el);
     }
 
-    function label(x, y, text, size, anchor) {
+    function label(x, y, text, size, anchor, ltr) {
       var el = document.createElementNS(NS, 'text');
       el.setAttribute('x', x); el.setAttribute('y', y);
       el.setAttribute('font-size', String(size || 11));
       el.setAttribute('fill', '#8d7f99');
       el.setAttribute('text-anchor', anchor || 'middle');
+      if (ltr) {
+        el.setAttribute('direction', 'ltr');
+        el.setAttribute('unicode-bidi', 'isolate');
+      }
       el.textContent = text;
       chart.appendChild(el);
     }
 
     line(L, H - B, W - R, H - B, 'rgba(141,127,153,.55)', 1);
     line(L, T, L, H - B, 'rgba(141,127,153,.55)', 1);
-    label(L - 8, T + 4, fmt(dMax), 10, 'end');
-    label(L - 8, H - B, '0', 10, 'end');
+    label(L - 8, T + 4, fmt(dMax), 10, 'end', true);
+    label(L - 8, H - B, '0', 10, 'end', true);
     label(L + (W - L - R) / 2, H - 8, 'القيمة', 11, 'middle');
 
     rows.forEach(function (row) {
@@ -251,8 +255,8 @@
       rect.setAttribute('stroke', '#c2648f');
       rect.setAttribute('stroke-width', '1.6');
       chart.appendChild(rect);
-      label(x + w / 2, y - 5, fmt(row.density), 10, 'middle');
-      label(x + w / 2, H - B + 15, fmt(row.from) + '–' + fmt(row.to), 10, 'middle');
+      label(x + w / 2, y - 5, fmt(row.density), 10, 'middle', true);
+      label(x + w / 2, H - B + 15, fmt(row.from) + '-' + fmt(row.to), 10, 'middle', true);
     });
     note3.textContent = 'أعلى عمود هو الفئة المنوالية بكثافة ' + fmt(summary.modal.density) + '، والمساحة الكلية للرسم بتساوي ' + fmt(summary.total) + '.';
     note3.className = 'msg good';
